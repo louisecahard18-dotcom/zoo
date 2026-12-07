@@ -2,7 +2,7 @@
 
 from donnees import (lire_csv, FICHIER_AGES, FICHIER_ORIGINE, FICHIER_SATISFACTION,
                      FICHIER_PARRAINAGES, TRANCHES_AGE, GENRES,
-                     ETATS_SANTE, nombre_de_mois)
+                     ETATS_SANTE, nombre_de_mois, en_nombre)
 from style import COULEURS_SANTE
 
 VERTS = ["#3E6B48", "#5E8F5F", "#7FAE7F", "#A9CBA4", "#CFE2C6", "#E3D5B8"]
@@ -114,7 +114,7 @@ def classement_parrainages(animaux):
     for animal in animaux:
         siens = [l for l in lignes if l["id_animal"] == str(animal.id)]
         if siens:
-            total = sum(float(l["montant"]) * nombre_de_mois(l["date"]) for l in siens)
+            total = sum(en_nombre(l["montant"]) * nombre_de_mois(l["date"]) for l in siens)
             resultat.append((animal.nom, len(siens), total))
     resultat.sort(key=lambda r: (r[1], r[2]), reverse=True)
     return resultat

@@ -8,7 +8,8 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import mails
 from donnees import (verifier_identifiants, lire_csv, parrains, CLASSIFICATIONS, ETATS_SANTE,
-                     FICHIER_SATISFACTION, FICHIER_DONS, commentaires, supprimer_commentaire)
+                     FICHIER_SATISFACTION, FICHIER_DONS, commentaires, supprimer_commentaire,
+                     en_nombre)
 from statistiques import GRAPHIQUES, graphe_sante, classement_parrainages
 from style import (BEIGE, CREME, NOIR, VERT_CLAIR, VERT_PALE, BEIGE_FONCE,
                    SOUS_TITRE, TEXTE, GRAS, PETIT, PETIT_GRAS, POLICE,
@@ -410,7 +411,7 @@ class FenetreAdmin(tk.Frame):
             moyenne = f"{sum(int(n['note_globale']) for n in notes) / len(notes):.2f} / 5"
         else:
             moyenne = "-"
-        total_dons = sum(float(d["montant"]) for d in dons)
+        total_dons = sum(en_nombre(d["montant"]) for d in dons)
 
         chiffres = tk.Frame(onglet, bg=BEIGE)
         chiffres.pack(fill="x", padx=10, pady=(10, 0))

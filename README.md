@@ -126,3 +126,8 @@ Pour tester les graphiques avant d'avoir de vrais visiteurs :
 * Sur la fiche d'un animal, le bouton « Photos et commentaires » ouvre une page où les visiteurs écrivent un commentaire (300 caractères maximum), ajoutent jusqu'à 3 photos PNG et peuvent aimer les commentaires des autres.
 * Les commentaires sont dans `data/commentaires.csv` (colonnes : id, date, id_animal, texte, photos, likes), qui s'ouvre avec Excel. Les photos sont copiées dans `data/photos_visiteurs/`.
 * Dans l'interface administrateur, l'onglet « Commentaires des visiteurs » affiche les commentaires de chaque animal avec leurs photos, et permet de les supprimer.
+
+## Modifier les fichiers avec Excel
+
+Les fichiers de `data/` s'ouvrent avec Excel. Le site accepte les dates écrites `09/11/2026`, les montants avec une virgule (`12,5`), les accents enregistrés par Excel et les lignes vides. Pensez simplement à **fermer Excel avant d'utiliser le site** : si le fichier est ouvert, Windows empêche le site d'y écrire.
+

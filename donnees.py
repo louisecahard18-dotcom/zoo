@@ -3,7 +3,7 @@
 import csv
 import os
 import shutil
-from datetime import date
+from datetime import date, datetime
 
 
 
@@ -70,32 +70,50 @@ def verifier_identifiants(utilisateur, mot_de_passe):
 
 
 def lire_csv(fichier):
-    
     if not os.path.exists(fichier):
         return []
-    with open(fichier, "r", encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f, delimiter=SEPARATEUR))
+    try:
+        # utf-8-sig : accepte aussi les fichiers enregistrés par Excel avec un petit code au début
+        with open(fichier, "r", encoding="utf-8-sig", newline="") as f:
+            lignes = list(csv.DictReader(f, delimiter=SEPARATEUR))
+    except UnicodeDecodeError:
+        # fichier réenregistré par Excel en « CSV » simple : les accents sont en cp1252
+        with open(fichier, "r", encoding="cp1252", newline="") as f:
+            lignes = list(csv.DictReader(f, delimiter=SEPARATEUR))
+    # Excel ajoute parfois des lignes vides (;;;;) : on les ignore
+    return [l for l in lignes if any(l.values())]
 
 
 def ecrire_csv(fichier, colonnes, lignes):
-   
     os.makedirs(os.path.dirname(fichier), exist_ok=True)
     with open(fichier, "w", encoding="utf-8", newline="") as f:
-        ecrivain = csv.DictWriter(f, fieldnames=colonnes, delimiter=SEPARATEUR)
+        ecrivain = csv.DictWriter(f, fieldnames=colonnes, delimiter=SEPARATEUR,
+                                  extrasaction="ignore")
         ecrivain.writeheader()
         ecrivain.writerows(lignes)
 
 
 def ajouter_ligne_csv(fichier, colonnes, ligne):
-   
-    os.makedirs(os.path.dirname(fichier), exist_ok=True)
-    nouveau = not os.path.exists(fichier) or os.path.getsize(fichier) == 0
-    with open(fichier, "a", encoding="utf-8", newline="") as f:
-        ecrivain = csv.DictWriter(f, fieldnames=colonnes, delimiter=SEPARATEUR)
-        if nouveau:
-            ecrivain.writeheader()
-        ecrivain.writerow(ligne)
+    # on relit tout puis on réécrit tout : le fichier redevient propre même si Excel l'a modifié
+    lignes = lire_csv(fichier)
+    lignes.append(ligne)
+    ecrire_csv(fichier, colonnes, lignes)
 
+
+def lire_date(texte):
+    # accepte 2026-11-09 (notre format) et 09/11/2026 (format d'Excel en français)
+    texte = texte.strip().split(" ")[0]
+    for forme in ("%Y-%m-%d", "%d/%m/%Y", "%d/%m/%y"):
+        try:
+            return datetime.strptime(texte, forme).date()
+        except ValueError:
+            pass
+    return date.today()
+
+
+def en_nombre(texte):
+    # accepte 5.5 et 5,5 (Excel en français écrit la virgule)
+    return float(str(texte).replace(",", "."))
 
 
 def prochain_id_visite():
@@ -220,7 +238,7 @@ def enregistrer_parrainage(animal, email):
 
 def nombre_de_mois(date_debut):
     # nombre de mensualités déjà payées depuis le début du parrainage (renouvelé chaque mois)
-    debut = date.fromisoformat(date_debut)
+    debut = lire_date(date_debut)
     aujourdhui = date.today()
     mois = (aujourdhui.year - debut.year) * 12 + aujourdhui.month - debut.month
     if aujourdhui.day >= debut.day:
