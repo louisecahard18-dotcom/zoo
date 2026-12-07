@@ -8,13 +8,13 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import mails
 from donnees import (verifier_identifiants, lire_csv, parrains, CLASSIFICATIONS, ETATS_SANTE,
-                     FICHIER_SATISFACTION, FICHIER_DONS, commentaires, supprimer_commentaire,
+                     FICHIER_SATISFACTION, FICHIER_DONS, FICHIER_COMMENTAIRES, supprimer_commentaire,
                      en_nombre)
 from statistiques import GRAPHIQUES, graphe_sante, classement_parrainages
 from style import (BEIGE, CREME, NOIR, VERT_CLAIR, VERT_PALE, BEIGE_FONCE,
                    SOUS_TITRE, TEXTE, GRAS, PETIT, PETIT_GRAS, POLICE,
                    Bouton, carte, champ_texte, vignette_animal, zone_defilante,
-                   mettre_a_jour_defilement, carte_commentaire)
+                   carte_commentaire)
 
 
 
@@ -136,7 +136,7 @@ class FenetreAdmin(tk.Frame):
         haut = tk.Frame(self.onglet_commentaires, bg=BEIGE)
         haut.pack(fill="x", padx=14, pady=10)
         tk.Label(haut, text="Animal :", font=GRAS, bg=BEIGE, fg=NOIR).pack(side="left")
-        noms = [f"{a.nom} — {a.espece}" for a in self.zoo.animaux]
+        noms = ["Tous les animaux"] + [f"{a.nom} — {a.espece}" for a in self.zoo.animaux]
         self.choix_commentaires = ttk.Combobox(haut, values=noms, state="readonly", width=40)
         self.choix_commentaires.current(0)
         self.choix_commentaires.pack(side="left", padx=10)
@@ -153,18 +153,23 @@ class FenetreAdmin(tk.Frame):
     def afficher_commentaires(self):
         vider(self.cadre_commentaires)
         self.images_commentaires = []
-        animal = self.zoo.animaux[self.choix_commentaires.current()]
-        liste = commentaires(animal)
+        noms = {str(a.id): a.nom for a in self.zoo.animaux}
+        liste = lire_csv(FICHIER_COMMENTAIRES)[::-1]            # le plus récent en premier
+        choix = self.choix_commentaires.current()
+        if choix > 0:
+            id_animal = str(self.zoo.animaux[choix - 1].id)
+            liste = [l for l in liste if l["id_animal"] == id_animal]
         self.nb_commentaires.config(text=f"{len(liste)} commentaire(s)")
         for i, l in enumerate(liste):
             c = carte_commentaire(self.cadre_commentaires, l, self.images_commentaires)
             c.grid(row=i, column=0, sticky="w", padx=4, pady=5)
             bas = tk.Frame(c, bg=CREME)
             bas.pack(fill="x", pady=(8, 0))
-            tk.Label(bas, text=f"{l['likes']} j'aime", font=PETIT, bg=CREME, fg=NOIR).pack(side="left")
+            tk.Label(bas, text=f"{noms.get(l['id_animal'], '?')}  ·  {l['likes']} j'aime",
+                     font=PETIT_GRAS, bg=CREME, fg=NOIR).pack(side="left")
             Bouton(bas, "Supprimer", lambda l=l: self.supprimer_commentaire(l),
                    couleur=BEIGE_FONCE, police=PETIT_GRAS).pack(side="right")
-        mettre_a_jour_defilement(self.cadre_commentaires, self.canvas_commentaires)
+        self.canvas_commentaires.yview_moveto(0)
 
     def supprimer_commentaire(self, commentaire):
         if messagebox.askyesno("Suppression", "Supprimer ce commentaire et ses photos ?",

@@ -2,10 +2,11 @@
 
 import tkinter as tk
 
-from donnees import MONTANT_PARRAINAGE, parrains, credit_photo, commentaires
+from donnees import MONTANT_PARRAINAGE, parrains, credit_photo
 from style import (BEIGE, CREME, NOIR, VERT_CLAIR, VERT_PALE, BEIGE_FONCE,
                    TITRE, SOUS_TITRE, TEXTE, GRAS, PETIT, POLICE,
-                   Bouton, carte, vignette_animal, pastille_sante)
+                   Bouton, carte, vignette_animal, pastille_sante, zone_defilante)
+from fenetre_commentaires import ZoneCommentaires
 
 
 class FenetreFiche(tk.Frame):
@@ -23,10 +24,11 @@ class FenetreFiche(tk.Frame):
                couleur=BEIGE_FONCE).pack(side="left")
         tk.Label(ligne, text=f"Fiche de {animal.nom}", font=SOUS_TITRE, bg=VERT_PALE,
                  fg=NOIR).pack(side="left", padx=20)
-        Bouton(ligne, f"Photos et commentaires ({len(commentaires(animal))})",
-               lambda: app.afficher_commentaires(animal)).pack(side="right")
 
-        fiche = carte(self, padx=30, pady=24)
+        # toute la page défile : la fiche en haut, les commentaires en dessous
+        cadre, canvas = zone_defilante(self)
+
+        fiche = carte(cadre, padx=30, pady=24)
         fiche.pack(pady=24)
 
         # à gauche : la photo et son auteur
@@ -71,3 +73,5 @@ class FenetreFiche(tk.Frame):
                  bg=VERT_PALE, fg=NOIR).pack(side="left", padx=10)
         Bouton(bas, "Parrainer cet animal",
                lambda: app.afficher_parrainage(animal)).pack(side="right")
+
+        ZoneCommentaires(cadre, animal).pack(pady=(0, 24))

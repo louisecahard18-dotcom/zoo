@@ -123,9 +123,9 @@ Pour tester les graphiques avant d'avoir de vrais visiteurs :
 
 ## Photos et commentaires des visiteurs
 
-* Sur la fiche d'un animal, le bouton « Photos et commentaires » ouvre une page où les visiteurs écrivent un commentaire (300 caractères maximum), ajoutent jusqu'à 3 photos PNG et peuvent aimer les commentaires des autres.
+* Sous la fiche d'un animal (la page défile), les visiteurs écrivent un commentaire (300 caractères maximum), ajoutent jusqu'à 3 photos PNG et peuvent aimer les commentaires des autres.
 * Les commentaires sont dans `data/commentaires.csv` (colonnes : id, date, id_animal, texte, photos, likes), qui s'ouvre avec Excel. Les photos sont copiées dans `data/photos_visiteurs/`.
-* Dans l'interface administrateur, l'onglet « Commentaires des visiteurs » affiche les commentaires de chaque animal avec leurs photos, et permet de les supprimer.
+* Dans l'interface administrateur, l'onglet « Commentaires des visiteurs » affiche les commentaires de tous les animaux (choix « Tous les animaux ») ou d'un seul, avec leurs photos, et permet de les supprimer.
 
 ## Modifier les fichiers avec Excel
 

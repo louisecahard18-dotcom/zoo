@@ -2,38 +2,28 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 
 from donnees import commentaires, ajouter_commentaire, aimer_commentaire
-from style import (BEIGE, CREME, NOIR, VERT_CLAIR, VERT_PALE, BEIGE_FONCE,
+from style import (BEIGE, CREME, NOIR, VERT_PALE, BEIGE_FONCE,
                    SOUS_TITRE, GRAS, PETIT, PETIT_GRAS,
-                   Bouton, carte, champ_texte, zone_defilante, mettre_a_jour_defilement,
-                   carte_commentaire)
+                   Bouton, carte, champ_texte, carte_commentaire)
 
 
-class FenetreCommentaires(tk.Frame):
+class ZoneCommentaires(tk.Frame):
 
-    def __init__(self, app, animal):
-        super().__init__(app, bg=BEIGE)
-        self.app = app
+    def __init__(self, parent, animal):
+        super().__init__(parent, bg=BEIGE)
         self.animal = animal
         self.photos = []        # les photos choisies pour le prochain commentaire
         self.images = []        # les photos affichées (il faut les garder en mémoire)
         self.deja_aime = []     # les commentaires déjà aimés pendant cette visite
 
-        entete = tk.Frame(self, bg=VERT_PALE)
-        entete.pack(fill="x")
-        tk.Frame(entete, bg=VERT_CLAIR, height=8).pack(fill="x")
-        ligne = tk.Frame(entete, bg=VERT_PALE)
-        ligne.pack(fill="x", padx=20, pady=10)
-        Bouton(ligne, "Retour à la fiche", lambda: app.afficher_fiche(animal),
-               couleur=BEIGE_FONCE).pack(side="left")
-        tk.Label(ligne, text=f"Photos et commentaires sur {animal.nom}", font=SOUS_TITRE,
-                 bg=VERT_PALE, fg=NOIR).pack(side="left", padx=20)
-
         # le formulaire
         formulaire = carte(self, padx=20, pady=14)
-        formulaire.pack(fill="x", padx=20, pady=(14, 8))
-        tk.Label(formulaire, text="Votre commentaire (300 caractères maximum)", font=GRAS,
+        formulaire.pack(fill="x")
+        tk.Label(formulaire, text=f"Photos et commentaires sur {animal.nom}", font=SOUS_TITRE,
                  bg=CREME, fg=NOIR).pack(anchor="w")
-        self.texte = champ_texte(formulaire, largeur=100)
+        tk.Label(formulaire, text="Votre commentaire (300 caractères maximum)", font=GRAS,
+                 bg=CREME, fg=NOIR).pack(anchor="w", pady=(10, 0))
+        self.texte = champ_texte(formulaire, largeur=95)
         self.texte.pack(anchor="w", pady=(4, 10))
 
         ligne_photos = tk.Frame(formulaire, bg=CREME)
@@ -47,10 +37,9 @@ class FenetreCommentaires(tk.Frame):
 
         # la liste des commentaires
         self.titre_liste = tk.Label(self, font=GRAS, bg=BEIGE, fg=NOIR)
-        self.titre_liste.pack(anchor="w", padx=22, pady=(6, 0))
-        conteneur = tk.Frame(self, bg=BEIGE)
-        conteneur.pack(fill="both", expand=True, padx=20, pady=(4, 12))
-        self.cadre, self.canvas = zone_defilante(conteneur)
+        self.titre_liste.pack(anchor="w", pady=(14, 0))
+        self.liste = tk.Frame(self, bg=BEIGE)
+        self.liste.pack(fill="x")
         self.afficher_liste()
 
     def choisir_photos(self):
@@ -89,21 +78,20 @@ class FenetreCommentaires(tk.Frame):
         self.afficher_liste()
 
     def afficher_liste(self):
-        for widget in self.cadre.winfo_children():
+        for widget in self.liste.winfo_children():
             widget.destroy()
         self.images = []
 
-        liste = commentaires(self.animal)
-        self.titre_liste.config(text=f"{len(liste)} commentaire(s)")
-        for i, l in enumerate(liste):
-            c = carte_commentaire(self.cadre, l, self.images)
-            c.grid(row=i, column=0, sticky="w", padx=4, pady=5)
+        tous = commentaires(self.animal)
+        self.titre_liste.config(text=f"{len(tous)} commentaire(s)")
+        for l in tous:
+            c = carte_commentaire(self.liste, l, self.images)
+            c.pack(fill="x", pady=5)
             bouton = Bouton(c, f"♥ J'aime ({l['likes']})", lambda: None, couleur=VERT_PALE,
                             police=PETIT_GRAS)
             # le bouton a besoin de lui-même pour changer son texte : on lie le clic après coup
             bouton.bind("<Button-1>", lambda e, l=l, b=bouton: self.aimer(l, b))
             bouton.pack(anchor="w", pady=(8, 0))
-        mettre_a_jour_defilement(self.cadre, self.canvas)
 
     def aimer(self, commentaire, bouton):
         if commentaire["id"] in self.deja_aime:

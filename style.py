@@ -203,21 +203,23 @@ class Calendrier(tk.Frame):
 
 
 def zone_defilante(parent):
-    # renvoie le cadre à remplir et le canvas (à mettre à jour avec mettre_a_jour_defilement)
+    # renvoie le cadre à remplir (il défile avec la barre ou la molette) et le canvas
     canvas = tk.Canvas(parent, bg=BEIGE, highlightthickness=0)
     barre = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
     canvas.config(yscrollcommand=barre.set)
     barre.pack(side="right", fill="y")
     canvas.pack(side="left", fill="both", expand=True)
     cadre = tk.Frame(canvas, bg=BEIGE)
-    canvas.create_window(0, 0, window=cadre, anchor="nw")
+    fenetre = canvas.create_window(0, 0, window=cadre, anchor="nw")
+    # le cadre prend toute la largeur (le contenu est centré) et le défilement suit sa hauteur
+    canvas.bind("<Configure>", lambda e: canvas.itemconfig(fenetre, width=e.width))
+    cadre.bind("<Configure>", lambda e: canvas.config(scrollregion=canvas.bbox("all")))
+
+    def molette(event):
+        if canvas.winfo_exists():
+            canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
+    canvas.bind_all("<MouseWheel>", molette)
     return cadre, canvas
-
-
-def mettre_a_jour_defilement(cadre, canvas):
-    cadre.update_idletasks()
-    canvas.config(scrollregion=canvas.bbox("all"))
-    canvas.yview_moveto(0)
 
 
 def miniature(chemin, taille=150):
