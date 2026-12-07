@@ -2,6 +2,7 @@
 
 import csv
 import os
+import shutil
 from datetime import date
 
 
@@ -18,6 +19,8 @@ FICHIER_VISITEURS = os.path.join(DOSSIER_DATA, "visiteurs_par_jour.csv")
 FICHIER_PARRAINAGES = os.path.join(DOSSIER_DATA, "parrainages.csv")
 FICHIER_DONS = os.path.join(DOSSIER_DATA, "dons.csv")
 FICHIER_MAILS = os.path.join(DOSSIER_DATA, "mails_envoyes.txt")
+FICHIER_COMMENTAIRES = os.path.join(DOSSIER_DATA, "commentaires.csv")
+DOSSIER_PHOTOS_VISITEURS = os.path.join(DOSSIER_DATA, "photos_visiteurs")
 FICHIER_CREDITS = os.path.join(DOSSIER_IMAGES, "credits.csv")
 
 
@@ -31,6 +34,7 @@ COLONNES_SATISFACTION = ["id_visite", "date_visite", "note_proprete",
 COLONNES_VISITEURS = ["id_visite", "date_visite", "nombre_visiteurs"]
 COLONNES_PARRAINAGES = ["date", "id_animal", "animal", "montant", "email"]
 COLONNES_DONS = ["date", "montant", "email"]
+COLONNES_COMMENTAIRES = ["id", "date", "id_animal", "texte", "photos", "likes"]
 
 SEPARATEUR = ";"
 
@@ -236,3 +240,45 @@ def credit_photo(chemin):
         if l["fichier"] == nom:
             return f"Photo : {l['auteur']} ({l['licence']})"
     return ""
+
+
+def commentaires(animal):
+    # les commentaires de l'animal, le plus récent en premier
+    lignes = [l for l in lire_csv(FICHIER_COMMENTAIRES) if l["id_animal"] == str(animal.id)]
+    return lignes[::-1]
+
+
+def ajouter_commentaire(animal, texte, fichiers):
+    lignes = lire_csv(FICHIER_COMMENTAIRES)
+    numero = max([int(l["id"]) for l in lignes], default=0) + 1
+    # les photos sont copiées dans data/photos_visiteurs, sous le nom 3_1.png, 3_2.png...
+    os.makedirs(DOSSIER_PHOTOS_VISITEURS, exist_ok=True)
+    noms = []
+    for i, fichier in enumerate(fichiers, start=1):
+        nom = f"{numero}_{i}.png"
+        shutil.copy(fichier, os.path.join(DOSSIER_PHOTOS_VISITEURS, nom))
+        noms.append(nom)
+    ajouter_ligne_csv(FICHIER_COMMENTAIRES, COLONNES_COMMENTAIRES, {
+        "id": numero, "date": date.today().strftime("%d/%m/%Y"), "id_animal": animal.id,
+        "texte": texte, "photos": "|".join(noms), "likes": 0})
+
+
+def aimer_commentaire(numero):
+    # ajoute un j'aime et renvoie le nouveau nombre de j'aime
+    lignes = lire_csv(FICHIER_COMMENTAIRES)
+    nombre = 0
+    for l in lignes:
+        if l["id"] == str(numero):
+            l["likes"] = int(l["likes"]) + 1
+            nombre = l["likes"]
+    ecrire_csv(FICHIER_COMMENTAIRES, COLONNES_COMMENTAIRES, lignes)
+    return nombre
+
+
+def supprimer_commentaire(commentaire):
+    for nom in commentaire["photos"].split("|"):
+        chemin = os.path.join(DOSSIER_PHOTOS_VISITEURS, nom)
+        if nom != "" and os.path.exists(chemin):
+            os.remove(chemin)
+    lignes = [l for l in lire_csv(FICHIER_COMMENTAIRES) if l["id"] != commentaire["id"]]
+    ecrire_csv(FICHIER_COMMENTAIRES, COLONNES_COMMENTAIRES, lignes)

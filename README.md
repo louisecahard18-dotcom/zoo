@@ -120,3 +120,9 @@ Pour tester les graphiques avant d'avoir de vrais visiteurs :
 | `fenetre_parrainage.py` | parrainage                                             |
 | `fenetre_don.py`        | don libre                                              |
 | `fenetre_admin.py`      | connexion et interface administrateur                  |
+
+## Photos et commentaires des visiteurs
+
+* Sur la fiche d'un animal, le bouton « Photos et commentaires » ouvre une page où les visiteurs écrivent un commentaire (300 caractères maximum), ajoutent jusqu'à 3 photos PNG et peuvent aimer les commentaires des autres.
+* Les commentaires sont dans `data/commentaires.csv` (colonnes : id, date, id_animal, texte, photos, likes), qui s'ouvre avec Excel. Les photos sont copiées dans `data/photos_visiteurs/`.
+* Dans l'interface administrateur, l'onglet « Commentaires des visiteurs » affiche les commentaires de chaque animal avec leurs photos, et permet de les supprimer.

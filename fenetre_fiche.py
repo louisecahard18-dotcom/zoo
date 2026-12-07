@@ -2,7 +2,7 @@
 
 import tkinter as tk
 
-from donnees import MONTANT_PARRAINAGE, parrains, credit_photo
+from donnees import MONTANT_PARRAINAGE, parrains, credit_photo, commentaires
 from style import (BEIGE, CREME, NOIR, VERT_CLAIR, VERT_PALE, BEIGE_FONCE,
                    TITRE, SOUS_TITRE, TEXTE, GRAS, PETIT, POLICE,
                    Bouton, carte, vignette_animal, pastille_sante)
@@ -23,6 +23,8 @@ class FenetreFiche(tk.Frame):
                couleur=BEIGE_FONCE).pack(side="left")
         tk.Label(ligne, text=f"Fiche de {animal.nom}", font=SOUS_TITRE, bg=VERT_PALE,
                  fg=NOIR).pack(side="left", padx=20)
+        Bouton(ligne, f"Photos et commentaires ({len(commentaires(animal))})",
+               lambda: app.afficher_commentaires(animal)).pack(side="right")
 
         fiche = carte(self, padx=30, pady=24)
         fiche.pack(pady=24)

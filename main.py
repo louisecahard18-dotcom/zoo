@@ -9,6 +9,7 @@ from fenetre_accueil import FenetreAccueil
 from fenetre_saisie import FenetreSaisie
 from fenetre_animaux import FenetreAnimaux
 from fenetre_fiche import FenetreFiche
+from fenetre_commentaires import FenetreCommentaires
 from fenetre_parrainage import FenetreParrainage
 from fenetre_don import FenetreDon
 from fenetre_admin import FenetreConnexion, FenetreAdmin
@@ -47,6 +48,9 @@ class ApplicationZoo(tk.Tk):
 
     def afficher_fiche(self, animal):
         self.changer_page(FenetreFiche, animal)
+
+    def afficher_commentaires(self, animal):
+        self.changer_page(FenetreCommentaires, animal)
 
     def afficher_parrainage(self, animal):
         self.changer_page(FenetreParrainage, animal)

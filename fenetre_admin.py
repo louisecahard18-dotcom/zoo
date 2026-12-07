@@ -8,11 +8,12 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 import mails
 from donnees import (verifier_identifiants, lire_csv, parrains, CLASSIFICATIONS, ETATS_SANTE,
-                     FICHIER_SATISFACTION, FICHIER_DONS)
+                     FICHIER_SATISFACTION, FICHIER_DONS, commentaires, supprimer_commentaire)
 from statistiques import GRAPHIQUES, graphe_sante, classement_parrainages
 from style import (BEIGE, CREME, NOIR, VERT_CLAIR, VERT_PALE, BEIGE_FONCE,
                    SOUS_TITRE, TEXTE, GRAS, PETIT, PETIT_GRAS, POLICE,
-                   Bouton, carte, champ_texte, vignette_animal)
+                   Bouton, carte, champ_texte, vignette_animal, zone_defilante,
+                   mettre_a_jour_defilement, carte_commentaire)
 
 
 
@@ -106,14 +107,17 @@ class FenetreAdmin(tk.Frame):
         self.onglet_stat_animaux = tk.Frame(self.onglets, bg=BEIGE)
         self.onglet_stat_visiteurs = tk.Frame(self.onglets, bg=BEIGE)
         self.onglet_mails = tk.Frame(self.onglets, bg=BEIGE)
+        self.onglet_commentaires = tk.Frame(self.onglets, bg=BEIGE)
         self.onglets.add(self.onglet_fiches, text="Fiches des animaux")
         self.onglets.add(self.onglet_stat_animaux, text="Statistiques des animaux")
         self.onglets.add(self.onglet_stat_visiteurs, text="Statistiques des visiteurs")
         self.onglets.add(self.onglet_mails, text="Historique des mails")
+        self.onglets.add(self.onglet_commentaires, text="Commentaires des visiteurs")
         self.onglets.bind("<<NotebookTabChanged>>", self.changement_onglet)
 
         self.construire_fiches()
         self.selectionner(self.zoo.animaux[0])
+        self.construire_commentaires()
 
     def changement_onglet(self, event):
         # on reconstruit l'onglet ouvert, car les données ont pu changer
@@ -124,6 +128,48 @@ class FenetreAdmin(tk.Frame):
             self.construire_stats_visiteurs()
         elif onglet is self.onglet_mails:
             self.construire_mails()
+
+    # ---------------- Onglet 5 : commentaires des visiteurs ----------------
+
+    def construire_commentaires(self):
+        haut = tk.Frame(self.onglet_commentaires, bg=BEIGE)
+        haut.pack(fill="x", padx=14, pady=10)
+        tk.Label(haut, text="Animal :", font=GRAS, bg=BEIGE, fg=NOIR).pack(side="left")
+        noms = [f"{a.nom} — {a.espece}" for a in self.zoo.animaux]
+        self.choix_commentaires = ttk.Combobox(haut, values=noms, state="readonly", width=40)
+        self.choix_commentaires.current(0)
+        self.choix_commentaires.pack(side="left", padx=10)
+        self.choix_commentaires.bind("<<ComboboxSelected>>", lambda e: self.afficher_commentaires())
+        self.nb_commentaires = tk.Label(haut, font=TEXTE, bg=BEIGE, fg=NOIR)
+        self.nb_commentaires.pack(side="left", padx=10)
+
+        conteneur = tk.Frame(self.onglet_commentaires, bg=BEIGE)
+        conteneur.pack(fill="both", expand=True, padx=14, pady=(0, 10))
+        self.cadre_commentaires, self.canvas_commentaires = zone_defilante(conteneur)
+        self.images_commentaires = []
+        self.afficher_commentaires()
+
+    def afficher_commentaires(self):
+        vider(self.cadre_commentaires)
+        self.images_commentaires = []
+        animal = self.zoo.animaux[self.choix_commentaires.current()]
+        liste = commentaires(animal)
+        self.nb_commentaires.config(text=f"{len(liste)} commentaire(s)")
+        for i, l in enumerate(liste):
+            c = carte_commentaire(self.cadre_commentaires, l, self.images_commentaires)
+            c.grid(row=i, column=0, sticky="w", padx=4, pady=5)
+            bas = tk.Frame(c, bg=CREME)
+            bas.pack(fill="x", pady=(8, 0))
+            tk.Label(bas, text=f"{l['likes']} j'aime", font=PETIT, bg=CREME, fg=NOIR).pack(side="left")
+            Bouton(bas, "Supprimer", lambda l=l: self.supprimer_commentaire(l),
+                   couleur=BEIGE_FONCE, police=PETIT_GRAS).pack(side="right")
+        mettre_a_jour_defilement(self.cadre_commentaires, self.canvas_commentaires)
+
+    def supprimer_commentaire(self, commentaire):
+        if messagebox.askyesno("Suppression", "Supprimer ce commentaire et ses photos ?",
+                               parent=self):
+            supprimer_commentaire(commentaire)
+            self.afficher_commentaires()
 
     # ---------------- Onglet 1 : fiches des animaux ----------------
 

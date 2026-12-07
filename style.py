@@ -6,6 +6,8 @@ import tkinter as tk
 from tkinter import ttk
 from datetime import date
 
+from donnees import DOSSIER_PHOTOS_VISITEURS
+
 
 VERT_FONCE = "#3E6B48"    
 VERT_CLAIR = "#A9CBA4"     
@@ -198,6 +200,50 @@ class Calendrier(tk.Frame):
         else:
             self.mois = self.mois + 1
         self.afficher()
+
+
+def zone_defilante(parent):
+    # renvoie le cadre à remplir et le canvas (à mettre à jour avec mettre_a_jour_defilement)
+    canvas = tk.Canvas(parent, bg=BEIGE, highlightthickness=0)
+    barre = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
+    canvas.config(yscrollcommand=barre.set)
+    barre.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+    cadre = tk.Frame(canvas, bg=BEIGE)
+    canvas.create_window(0, 0, window=cadre, anchor="nw")
+    return cadre, canvas
+
+
+def mettre_a_jour_defilement(cadre, canvas):
+    cadre.update_idletasks()
+    canvas.config(scrollregion=canvas.bbox("all"))
+    canvas.yview_moveto(0)
+
+
+def miniature(chemin, taille=150):
+    # PNG réduit à environ 150 pixels de large (subsample garde 1 pixel sur n)
+    try:
+        photo = tk.PhotoImage(file=chemin)
+    except tk.TclError:
+        return None
+    return photo.subsample(max(photo.width() // taille, 1))
+
+
+def carte_commentaire(parent, commentaire, images):
+    # carte avec la date, le texte et les photos ; "images" garde les photos en mémoire
+    c = carte(parent, padx=14, pady=10)
+    tk.Label(c, text=commentaire["date"], font=PETIT_GRAS, bg=CREME, fg=NOIR).pack(anchor="w")
+    tk.Label(c, text=commentaire["texte"], font=TEXTE, bg=CREME, fg=NOIR, wraplength=760,
+             justify="left").pack(anchor="w", pady=(4, 6))
+    if commentaire["photos"] != "":
+        ligne = tk.Frame(c, bg=CREME)
+        ligne.pack(anchor="w")
+        for nom in commentaire["photos"].split("|"):
+            photo = miniature(os.path.join(DOSSIER_PHOTOS_VISITEURS, nom))
+            if photo is not None:
+                images.append(photo)
+                tk.Label(ligne, image=photo, bg=CREME).pack(side="left", padx=(0, 8))
+    return c
 
 
 def dessiner_logo(canvas, x, y, r):
