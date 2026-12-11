@@ -10,7 +10,7 @@ python main.py
 ```
 
 Il faut Tkinter et `matplotlib` (déjà installés avec Anaconda / Spyder).
-`pillow` ne sert qu'au script de téléchargement des photos.
+`pillow` sert au script de téléchargement des photos et aux photos des commentaires (`pip install pillow`).
 
 ## Fenêtres
 
@@ -123,7 +123,7 @@ Pour tester les graphiques avant d'avoir de vrais visiteurs :
 
 ## Photos et commentaires des visiteurs
 
-* Sous la fiche d'un animal (la page défile), les visiteurs écrivent un commentaire (300 caractères maximum), ajoutent jusqu'à 3 photos PNG et peuvent aimer les commentaires des autres.
+* Sous la fiche d'un animal (la page défile), les visiteurs écrivent un commentaire (300 caractères maximum), ajoutent jusqu'à 3 photos (jpg, png, gif, bmp, webp... elles sont converties en png et réduites à 800 pixels) et peuvent aimer les commentaires des autres.
 * Les commentaires sont dans `data/commentaires.csv` (colonnes : id, date, id_animal, texte, photos, likes), qui s'ouvre avec Excel. Les photos sont copiées dans `data/photos_visiteurs/`.
 * Dans l'interface administrateur, l'onglet « Commentaires des visiteurs » affiche les commentaires de tous les animaux (choix « Tous les animaux ») ou d'un seul, avec leurs photos, et permet de les supprimer.
 

@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
+from PIL import Image
+
 from donnees import commentaires, ajouter_commentaire, aimer_commentaire
 from style import (BEIGE, CREME, NOIR, VERT_PALE, BEIGE_FONCE,
                    SOUS_TITRE, GRAS, PETIT, PETIT_GRAS,
@@ -28,7 +30,7 @@ class ZoneCommentaires(tk.Frame):
 
         ligne_photos = tk.Frame(formulaire, bg=CREME)
         ligne_photos.pack(fill="x")
-        Bouton(ligne_photos, "Ajouter des photos (3 PNG maximum)", self.choisir_photos,
+        Bouton(ligne_photos, "Ajouter des photos (3 maximum)", self.choisir_photos,
                couleur=BEIGE_FONCE).pack(side="left")
         self.info_photos = tk.Label(ligne_photos, text="Aucune photo", font=PETIT, bg=CREME,
                                     fg=NOIR)
@@ -43,17 +45,18 @@ class ZoneCommentaires(tk.Frame):
         self.afficher_liste()
 
     def choisir_photos(self):
-        fichiers = filedialog.askopenfilenames(parent=self, title="Choisir 3 photos PNG au maximum",
-                                               filetypes=[("Images PNG", "*.png")])
+        types = [("Images", "*.png *.jpg *.jpeg *.gif *.bmp *.webp *.tif *.tiff")]
+        fichiers = filedialog.askopenfilenames(parent=self, title="Choisir 3 photos au maximum",
+                                               filetypes=types)
         if len(fichiers) > 3:
             messagebox.showwarning("Photos", "Vous pouvez mettre 3 photos au maximum.",
                                    parent=self)
             return
         for fichier in fichiers:
             try:
-                tk.PhotoImage(file=fichier)         # on vérifie que c'est bien un PNG lisible
-            except tk.TclError:
-                messagebox.showwarning("Photos", "Une des images n'est pas un PNG valide.",
+                Image.open(fichier).verify()        # on vérifie que c'est bien une image lisible
+            except Exception:
+                messagebox.showwarning("Photos", "Un des fichiers n'est pas une image lisible.",
                                        parent=self)
                 return
         self.photos = list(fichiers)

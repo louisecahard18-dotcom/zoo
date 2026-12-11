@@ -2,8 +2,9 @@
 
 import csv
 import os
-import shutil
 from datetime import date, datetime
+
+from PIL import Image, ImageOps
 
 
 
@@ -269,12 +270,17 @@ def commentaires(animal):
 def ajouter_commentaire(animal, texte, fichiers):
     lignes = lire_csv(FICHIER_COMMENTAIRES)
     numero = max([int(l["id"]) for l in lignes], default=0) + 1
-    # les photos sont copiées dans data/photos_visiteurs, sous le nom 3_1.png, 3_2.png...
+    # les photos (jpg, png, gif...) sont converties en png réduit dans data/photos_visiteurs,
+    # sous le nom 3_1.png, 3_2.png...
     os.makedirs(DOSSIER_PHOTOS_VISITEURS, exist_ok=True)
     noms = []
     for i, fichier in enumerate(fichiers, start=1):
         nom = f"{numero}_{i}.png"
-        shutil.copy(fichier, os.path.join(DOSSIER_PHOTOS_VISITEURS, nom))
+        image = ImageOps.exif_transpose(Image.open(fichier))     # remet la photo à l'endroit
+        if image.mode not in ("RGB", "RGBA"):
+            image = image.convert("RGBA")
+        image.thumbnail((800, 800))                                # 800 pixels maximum
+        image.save(os.path.join(DOSSIER_PHOTOS_VISITEURS, nom))
         noms.append(nom)
     ajouter_ligne_csv(FICHIER_COMMENTAIRES, COLONNES_COMMENTAIRES, {
         "id": numero, "date": date.today().strftime("%d/%m/%Y"), "id_animal": animal.id,
